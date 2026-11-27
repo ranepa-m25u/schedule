@@ -2165,12 +2165,19 @@
             ${g.link ? `
               <a href="${escapeHtml(g.link)}" target="_blank" rel="noopener noreferrer" class="btn-mts">
                 <svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect width="14" height="14" x="1" y="5" rx="2" ry="2"/></svg>
-                <span>Подключиться в МТС Линк</span>
+                <span>Подключиться в ${getWebinarPlatform(g.link)}</span>
               </a>
             ` : ""}
           </div>
         `;
       }).join("");
+    }
+
+    function getWebinarPlatform(link) {
+      if (!link) return "вебинар";
+      if (link.includes("telemost.yandex")) return "Яндекс Телемост";
+      if (link.includes("mts-link")) return "МТС Линк";
+      return "вебинар";
     }
 
     const SLIDE_DURATION = 350;
@@ -2596,7 +2603,7 @@
           sessionStorage.setItem("notified_lessons", JSON.stringify(Array.from(notifiedLessons)));
 
           const notif = new Notification(`🔔 Скоро пара через ${diff} мин!`, {
-            body: `📖 ${l.subject}\n⏰ Начало в ${startStr}. Нажмите для входа в МТС Линк!`,
+            body: `📖 ${l.subject}\n⏰ Начало в ${startStr}. Нажмите для входа в ${getWebinarPlatform(l.link)}!`,
             icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>"
           });
 
@@ -2705,7 +2712,7 @@
           const description = [
             `Преподаватель: ${l.teacher || ""}`,
             `Формат: ${l.type || ""}`,
-            `МТС Линк: ${l.link || ""}`
+            `${getWebinarPlatform(l.link)}: ${l.link || ""}`
           ].join("\n");
           icsLines.push(`DESCRIPTION:${icsEscape(description)}`);
           if (l.link) {
